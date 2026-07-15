@@ -16,7 +16,7 @@ Quản lý tài khoản và phân quyền.
 
 - User
 - Role
-- RefreshToken (hoặc token: Access token và Refresh token)
+- Token *(lưu cả Access Token và Refresh Token theo session)*
 
 ---
 
@@ -25,7 +25,7 @@ Quản lý tài khoản và phân quyền.
 Quản lý hồ sơ và kết nối giữa người chơi.
 
 - PlayerProfile
-- Follow
+- Follow *(Twitter-style: follow tức thì, bạn bè = 2 chiều)*
 - Notification
 - Presence
 
@@ -35,9 +35,10 @@ Quản lý hồ sơ và kết nối giữa người chơi.
 
 Quản lý thông tin trò chơi.
 
-- Game
+- Game *(sở hữu bởi Publisher, có SecretApiKey cho game client)*
 - GameReview
-- Achievement
+- Achievement *(hỗ trợ Direct Unlock và Progressive Stat)*
+- PlayerStatValue *(key-value store tích lũy cho Achievement)*
 
 ---
 
@@ -47,7 +48,7 @@ Quản lý kết quả trận đấu.
 
 - Match
 - MatchParticipant
-- MatchResult
+- MatchResult *(nhúng trong MatchParticipant: score, ranking, result)*
 
 ---
 
@@ -55,8 +56,8 @@ Quản lý kết quả trận đấu.
 
 Quản lý giải đấu.
 
-- Tournament
-- Team
+- Tournament *(tạo bởi Publisher sở hữu Game)*
+- Team *(gắn với 1 Game cụ thể)*
 - TeamMember
 - TournamentRegistration
 
@@ -67,7 +68,7 @@ Quản lý giải đấu.
 Quản lý bảng xếp hạng.
 
 - Leaderboard
-- LeaderboardEntry
+- LeaderboardEntry *(chỉ lưu score và rank — không duplicate stats)*
 
 ---
 
@@ -75,15 +76,18 @@ Quản lý bảng xếp hạng.
 
 Quản lý dữ liệu thống kê.
 
-- PlayerStatistic
+- PlayerStatistic *(aggregate stats theo từng Game: wins, losses, play_time...)*
+
+---
 
 # Quan hệ chính
 
+```
 User 1 --- 1 PlayerProfile
 
 User 1 --- n Token
 
-PlayerProfile 1 --- n Follow
+PlayerProfile n --- n PlayerProfile  (qua Follow)
 
 PlayerProfile 1 --- n MatchParticipant
 
@@ -91,20 +95,33 @@ Game 1 --- n Match
 
 Game 1 --- n Achievement
 
-Game 1 --- n Tournament
+Achievement 1 --- n PlayerStatValue  (qua target_stat_key)
+
+Game 1 --- n Tournament  (tạo bởi Publisher sở hữu Game)
 
 Tournament 1 --- n TournamentRegistration
 
 Tournament 1 --- n Match
 
-Team n --- n PlayerProfile
+Team n --- n PlayerProfile  (qua TeamMember)
+
+Team 1 --- n TournamentRegistration
 
 Leaderboard 1 --- n LeaderboardEntry
+
+PlayerProfile 1 --- n PlayerStatistic  (mỗi game 1 bản ghi)
+
+PlayerProfile 1 --- n PlayerStatValue  (mỗi stat_key trong game 1 bản ghi)
+```
+
+---
 
 # Ghi chú
 
 - Gameplay nằm ngoài phạm vi hệ thống.
 - Match chỉ lưu kết quả cuối.
-- Leaderboard được sinh từ Match Result. (tất cả chuyển về database phải đạt chuẩn 3NF để tránh việc ko nhất quản các dữ liệu có thể suy biến từ trường dữ liệu khác. Trừ case phải lưu dạng giá trị chốt tại 1 thời điểm)
-- Statistics được tổng hợp từ Match History.
-- Achievement được cấp dựa trên Statistics hoặc Match.
+- Leaderboard được sinh từ Match Result. Dữ liệu realtime dùng Redis Sorted Set, đồng bộ DB qua Background Worker (Write-Behind pattern).
+- Statistics được tổng hợp từ Match History. Thống kê toàn hệ thống tính tổng tại application layer.
+- Achievement được cấp dựa trên PlayerStatValue (Progressive) hoặc gọi API trực tiếp (Direct Unlock). Xem Achievement-Technical.md.
+- Bạn bè không có entity riêng: tính tại application layer khi 2 người Follow nhau.
+- Publisher quản lý Game và Tournament của chính mình (Tournament Manager đã gộp vào Publisher).
