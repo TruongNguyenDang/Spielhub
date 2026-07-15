@@ -52,6 +52,13 @@ Mục tiêu của dự án là xây dựng một Backend sử dụng ASP.NET Cor
 
 # 3. Vai trò
 
+- Guest
+- Player
+- Publisher
+- System Administrator
+
+---
+
 ## Guest
 
 - Đăng ký
@@ -81,33 +88,21 @@ Có thể:
 
 ---
 
-## Game Manager
+## Publisher
 
-Quản lý dữ liệu của các Game được phân công.
+Tương tự studio game. Quản lý dữ liệu của Game do chính mình tạo ra.
 
 Có thể:
 
 - Tạo và cập nhật Game
 - Cấu hình Leaderboard
 - Quản lý Achievement
-- Tạo Tournament cho Game
-- Quản lý Tournament thuộc Game
+- Tạo Tournament cho Game của mình
+- Quản lý Tournament thuộc Game của mình (duyệt đăng ký, quản lý Bracket, xác nhận kết quả)
 
 Không có quyền quản trị hệ thống.
 
----
-
-## Tournament Manager
-
-Quản lý một Tournament cụ thể.
-
-Có thể:
-
-- Duyệt đăng ký
-- Quản lý Team
-- Tạo Bracket
-- Quản lý Match của Tournament
-- Xác nhận kết quả
+Không được can thiệp vào Game hoặc Tournament của Publisher khác.
 
 ---
 

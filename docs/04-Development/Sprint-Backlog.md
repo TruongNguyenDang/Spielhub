@@ -15,13 +15,16 @@
 
 ## Sprint 1 - ASP.NET Core Foundation
 
-- [ ] Models (Entities)
+- [ ] Models (Entities + BaseEntity)
 - [ ] DTO
 - [ ] Controller
 - [ ] Routing
 - [ ] CRUD Hardcode
 - [ ] Dependency Injection
 - [ ] Middleware
+- [ ] **Swagger setup** (OpenAPI, JWT security definition)
+- [ ] **Global Exception Middleware** (cài sớm tránh debug khó)
+- [ ] Response công nụ (ApiResponse wrapper)
 
 ---
 
@@ -31,7 +34,9 @@
 - [ ] Migration
 - [ ] Repository Pattern
 - [ ] CRUD Database
-- [ ] Fluent API
+- [ ] Fluent API (HasCheckConstraint, DeleteBehavior, indexes)
+- [ ] **Seed Data** (dữ liệu mẫu để test API)
+- [ ] **Logging** (ILogger, request logging middleware)
 
 ---
 
@@ -78,6 +83,7 @@
 - [ ] Export Excel
 - [ ] Exception Handling
 - [ ] Logging
+- [ ] Pagination + Filtering cho List endpoints
 
 ---
 

@@ -11,7 +11,8 @@
 ## Community
 
 - Hệ thống chỉ lưu quan hệ Follow.
-- Hai người Follow lẫn nhau được xem là bạn bè.
+- Follow là tức thì, không cần dúyệt (Twitter-style).
+- Hai người Follow lẫn nhau được xác định là bạn bè tại application layer. Không lưu trạng thái friend riêng.
 - Chỉ bạn bè mới có thể mời nhau vào Match hoặc Team.
 
 ---
@@ -39,6 +40,7 @@
 - Người chơi chỉ được thuộc một Team trong cùng một Game.
 - Người chơi có thể thuộc nhiều Team của các Game khác nhau.
 - Team chỉ dùng để đăng ký Tournament, không đại diện cho mọi Match.
+- Publisher sở hữu Game mới được tạo Tournament cho Game đó.
 
 ---
 
