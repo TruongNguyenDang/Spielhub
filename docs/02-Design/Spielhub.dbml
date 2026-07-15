@@ -13,6 +13,13 @@ Enum user_status {
   banned
 }
 
+Enum user_role {
+  guest        // Chưa đăng ký hoặc chưa đăng nhập
+  player       // Mặc định sau khi đăng ký
+  publisher    // Studio quản lý game và tournament của mình
+  administrator // Toàn quyền hệ thống
+}
+
 Enum follow_status {
   following  // Twitter-style: follow tức thì, không cần duyệt. Bạn bè = cả 2 cùng follow nhau (application layer)
   blocked    // Người bị block không thể xem profile hoặc follow lại
@@ -78,27 +85,17 @@ Enum leaderboard_scope {
 // ║               IDENTITY                   ║
 // ╚══════════════════════════════════════════╝
 
-Table roles {
-  id          bigint       [pk, increment]
-  name        varchar(50)  [not null, unique, note: 'Giá trị cố định: Guest | Player | Publisher | Administrator']
-  description varchar(255)
-  created_at  timestamptz  [not null]
-  updated_at  timestamptz
-
-  Note: 'Bảng cố định, số lượng nhỏ, không cần soft delete.\n\nPublisher = Studio sở hữu game, tương tự game studio trên Steam.\nMột Publisher quản lý N game của mình, tạo được Tournament cho game đó.\nTournament Manager được gộp vào Publisher để tránh phân quyền chéo.\n(Publisher chỉ quản lý game/tournament của chính họ - enforce tại application layer)'
-}
-
 Table users {
   id            bigint       [pk, increment]
   email         varchar(255) [not null, unique, note: 'Định danh đăng nhập duy nhất. Không thay đổi sau khi đăng ký.']
   username      varchar(50)  [not null, unique, note: 'URL-friendly slug. Dùng cho /api/v1/players/{username}. Ký tự: a-z, 0-9, dấu gạch ngang.']
   password_hash varchar(255) [not null]
   display_name  varchar(100) [not null]
+  role          user_role    [not null, default: 'player', note: 'Enum: guest | player | publisher | administrator. Mặc định là player sau khi đăng ký.']
   status        user_status  [not null, default: 'active']
-  role_id       bigint       [not null]
   created_at    timestamptz  [not null]
   updated_at    timestamptz
-  deleted_at    timestamptz  [note: 'Soft delete. null = đang hoạt động. Khi xóa tài khoản, đồng bộ set deleted_at trên player_profiles.']
+  deleted_at    timestamptz  [note: 'Soft delete. null = đang hoạt động.']
 
   indexes {
     deleted_at [name: 'idx_users_deleted_at']
@@ -428,7 +425,6 @@ Table player_statistics {
 // ╚══════════════════════════════════════════╝
 
 // ── Identity ──
-Ref: users.role_id > roles.id [delete: restrict]
 Ref: tokens.user_id > users.id [delete: cascade]
 Ref: player_profiles.user_id > users.id [delete: restrict]
 
