@@ -35,6 +35,9 @@ publish/
 
 # Local settings
 appsettings.Development.json
+# Staging/Production overrides (chứa connection string thật)
+appsettings.Staging.json
+appsettings.Production.json
 
 # Generated files
 Generated/
@@ -47,3 +50,5 @@ coverage.*
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+

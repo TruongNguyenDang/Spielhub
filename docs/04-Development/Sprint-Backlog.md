@@ -7,9 +7,9 @@
 - [x] Thiết lập Git
 - [x] Thiết lập Layered Architecture
 - [x] Xây dựng tài liệu
-- [ ] Thiết kế Domain Model
-- [ ] Thiết kế ERD
-- [ ] Thiết kế Database
+- [x] Thiết kế Domain Model
+- [x] Thiết kế ERD
+- [x] Thiết kế Database
 
 ---
 
@@ -24,7 +24,7 @@
 - [ ] Middleware
 - [ ] **Swagger setup** (OpenAPI, JWT security definition)
 - [ ] **Global Exception Middleware** (cài sớm tránh debug khó)
-- [ ] Response công nụ (ApiResponse wrapper)
+- [ ] Response (ApiResponse wrapper)
 
 ---
 
