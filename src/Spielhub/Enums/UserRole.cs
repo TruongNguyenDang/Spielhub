@@ -1,4 +1,4 @@
-namespace Spiel.Enums {
+namespace Spielhub.Enums {
     public enum UserRole {
         Guest,
         Player,
