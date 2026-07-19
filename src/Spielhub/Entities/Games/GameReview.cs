@@ -1,20 +1,23 @@
 using Spielhub.Common;
+using Spielhub.Entities.Identity;
 
-namespace Spielhub.Entities.Game
+namespace Spielhub.Entities.Games
 {
     public class GameReview : BaseEntity
     {
-        public long UserId { get; private set; }
+        public long UserProfileId { get; private set; }
         public long GameId { get; private set; }
         public int Rating { get; private set; }
         public string? Comment { get; private set; }
+        public virtual Game Game { get; private set; }
+        public virtual UserProfile UserProfile { get; private set; }
 
         protected GameReview() { }
-        public GameReview(long userId, long gameId, int rating, string? comment = null)
+        public GameReview(long userProfileId, long gameId, int rating, string? comment = null)
         {
             if (rating < 1 || rating > 5) throw new ArgumentException(nameof(rating), "rating must be in 1-5");
             GameId = gameId;
-            UserId = userId;
+            UserProfileId = userProfileId;
             Rating = rating;
             Comment = comment;
         }

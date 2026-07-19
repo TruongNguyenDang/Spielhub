@@ -1,4 +1,4 @@
-namespace Spielhub.Entities.Game
+namespace Spielhub.Entities.Games
 {
     public class PlayerAchievement
     {

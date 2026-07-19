@@ -1,13 +1,17 @@
 using Spielhub.Common;
+using Spielhub.Entities.Identity;
 
-namespace Spielhub.Entities.Game
+namespace Spielhub.Entities.Games
 {
     public class PlayerStatValue : BaseEntity
     {
         public long UserProfileId { get; private set; }
         public long GameId { get; private set; }
+        // Phải khớp với Achievement.TargetStatKey để trigger auto unlock
         public string StatKey { get; private set; }
         public int CurrentValue { get; private set; }
+        public virtual UserProfile UserProfile {get; private set;}
+        public virtual Game Game {get; private set;}
 
         protected PlayerStatValue() { }
         public PlayerStatValue(long userProfileId, long gameId, string statKey)

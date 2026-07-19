@@ -1,7 +1,6 @@
-using System.Diagnostics.Eventing.Reader;
 using Spielhub.Common;
 
-namespace Spielhub.Entities.Game
+namespace Spielhub.Entities.Games
 {
     public class Game : BaseEntity
     {

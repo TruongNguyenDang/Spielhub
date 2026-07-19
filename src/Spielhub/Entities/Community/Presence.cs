@@ -1,6 +1,7 @@
 
 using Spielhub.Common;
 using Spielhub.Enums;
+using Spielhub.Entities.Games;
 
 namespace Spielhub.Entities.Community
 {
@@ -10,8 +11,14 @@ namespace Spielhub.Entities.Community
         public PresenceStatus Status { get; private set; }
         public long? CurrentGameId { get; private set; }
         public DateTimeOffset? LastSeenAt { get; private set; }
+        public virtual Game? CurrentGame { get; private set; }
 
         protected Presence() { }
+        public Presence(long userId) : base()
+        {
+            UserId = userId;
+            Status = PresenceStatus.Offline;
+        }
         public void GoOnline()
         {
             Status = PresenceStatus.Online;
