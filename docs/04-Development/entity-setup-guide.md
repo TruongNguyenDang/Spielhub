@@ -1,215 +1,84 @@
-﻿# EF Core Setup Guide — Spielhub
+# Entity Setup Guide — Spielhub
 
-Tài liệu này tóm tắt cách cài đặt và cấu hình EF Core cho dự án Spielhub.
-Không liệt kê lại định nghĩa Entity (xem code trực tiếp trong `Entities/`).
-
----
-
-## 1. Cài đặt Package
-
-```bash
-dotnet add package Microsoft.EntityFrameworkCore
-dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
-dotnet add package Microsoft.EntityFrameworkCore.Tools
-```
+Tài liệu tóm tắt quy tắc thiết kế và cài đặt Entities + EF Core Configuration.
+Định nghĩa class đầy đủ xem trong `Entities/` — tài liệu này chỉ ghi notes quyết định.
 
 ---
 
-## 2. Cấu trúc liên quan EF Core trong Project
+## 1. Quy tắc chung
 
-```
-src/Spielhub/
-├── Common/
-│   └── BaseEntity.cs        ← abstract class thuần C#, không có EF Core dependency
-├── Entities/                ← thuần C#, không có Data Annotations EF Core
-├── Data/
-│   ├── AppDbContext.cs      ← DbContext chính
-│   └── Configurations/      ← 1 file .cs / Entity, kế thừa IEntityTypeConfiguration<T>
-```
+- **Không dùng Data Annotations** — toàn bộ mapping qua Fluent API trong `Data/Configurations/`
+- Entities thuần C#, không phụ thuộc EF Core namespace
+- `BaseEntity`: chỉ chứa `Id (long)`, `CreatedAt`, `UpdatedAt`
+- `DeletedAt` thêm thủ công vào entity cần soft delete
 
 ---
 
-## 3. AppDbContext
+## 2. Navigation Properties
 
-```csharp
-// Data/AppDbContext.cs
-using Microsoft.EntityFrameworkCore;
+Xem chi tiết: [`Entity-Navigation-Design.md`](../03-Architecture/Entity-Navigation-Design.md)
 
-public class AppDbContext : DbContext
-{
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+Tóm tắt 4 case:
 
-    // DbSet cho từng Entity
-    public DbSet<User> Users => Set<User>();
-    public DbSet<Token> Tokens => Set<Token>();
-    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
-    // ... các Entity khác
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        // Quét tự động tất cả IEntityTypeConfiguration<T> trong Assembly
-        // Không cần thêm dòng nào khi có Entity mới — chỉ cần tạo file Configuration tương ứng
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-    }
-}
-```
-
----
-
-## 4. Đăng ký DbContext trong Program.cs
-
-```csharp
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-```
-
-```json
-// appsettings.json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Database=spielhub;Username=postgres;Password=yourpassword"
-  }
-}
-```
-
----
-
-## 5. Pattern file Configuration (IEntityTypeConfiguration)
-
-Mỗi Entity có 1 file riêng trong `Data/Configurations/`.
-Entity file thuần C# — toàn bộ cấu hình DB đặt ở đây.
-
-```csharp
-// Data/Configurations/UserConfiguration.cs
-public class UserConfiguration : IEntityTypeConfiguration<User>
-{
-    public void Configure(EntityTypeBuilder<User> builder)
-    {
-        builder.ToTable("users");
-        builder.HasKey(x => x.Id);
-
-        builder.Property(x => x.Email).IsRequired().HasMaxLength(255);
-        builder.Property(x => x.Username).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.PasswordHash).IsRequired().HasMaxLength(255);
-        builder.Property(x => x.DisplayName).IsRequired().HasMaxLength(100);
-
-        // Enum lưu dưới dạng string trong PostgreSQL
-        builder.Property(x => x.Role)
-               .HasConversion<string>()
-               .IsRequired();
-        builder.Property(x => x.Status)
-               .HasConversion<string>()
-               .IsRequired();
-
-        // Unique Index
-        builder.HasIndex(x => x.Email).IsUnique();
-        builder.HasIndex(x => x.Username).IsUnique();
-
-        // Soft Delete Global Query Filter — tự động bỏ qua bản ghi đã xóa trong mọi query
-        builder.HasQueryFilter(x => x.DeletedAt == null);
-
-        // Quan hệ 1-N: User → Tokens (Composition)
-        builder.HasMany(u => u.Tokens)
-               .WithOne()               // Token không có navigation ngược về User
-               .HasForeignKey(t => t.UserId)
-               .OnDelete(DeleteBehavior.Cascade);
-
-        // Quan hệ 1-1: User → UserProfile
-        builder.HasOne(u => u.Profile)
-               .WithOne(p => p.User)
-               .HasForeignKey<UserProfile>(p => p.UserId)
-               .OnDelete(DeleteBehavior.Restrict);
-    }
-}
-```
-
----
-
-## 6. Cấu hình Composite PK (cho Junction Table)
-
-Các bảng không kế thừa BaseEntity có Composite PK:
-`Follow`, `PlayerAchievement`, `TeamMember`
-
-```csharp
-// Data/Configurations/TeamMemberConfiguration.cs
-public class TeamMemberConfiguration : IEntityTypeConfiguration<TeamMember>
-{
-    public void Configure(EntityTypeBuilder<TeamMember> builder)
-    {
-        builder.ToTable("team_members");
-
-        // Composite PK
-        builder.HasKey(x => new { x.TeamId, x.UserProfileId });
-
-        // Enum Role lưu dạng string
-        builder.Property(x => x.Role)
-               .HasConversion<string>()
-               .IsRequired();
-
-        // Quan hệ: TeamMember → Team (delete: cascade)
-        builder.HasOne(m => m.Team)
-               .WithMany(t => t.Members)
-               .HasForeignKey(m => m.TeamId)
-               .OnDelete(DeleteBehavior.Cascade);
-    }
-}
-```
-
----
-
-## 7. CHECK Constraint (cho MatchParticipant)
-
-EF Core hỗ trợ CHECK constraint qua `HasCheckConstraint`:
-
-```csharp
-builder.HasCheckConstraint("chk_participant_type",
-    "(participant_type = 'player' AND user_profile_id IS NOT NULL AND team_id IS NULL) OR " +
-    "(participant_type = 'team' AND team_id IS NOT NULL AND user_profile_id IS NULL)");
-```
-
----
-
-## 8. Quy tắc DeleteBehavior
-
-| Quan hệ | DeleteBehavior | Ý nghĩa |
+| Case | Ký hiệu | Quy tắc |
 |---|---|---|
-| `tokens → users` | `Cascade` | Xóa User → xóa hết Token |
-| `user_profiles → users` | `Restrict` | Xóa User → báo lỗi nếu còn Profile |
-| `match_participants → matches` | `Cascade` | Xóa Match → xóa Participant |
-| `matches.tournament_id → tournaments` | `SetNull` | Xóa Tournament → Match vẫn tồn tại, `TournamentId = null` |
-| `games.created_by → users` | `Restrict` | Không được xóa User nếu còn Game |
-| `team_members → teams` | `Cascade` | Xóa Team → xóa hết thành viên |
+| Composition (1-N, Cha sở hữu Con) | `A ◆──[1]──[*]── B` | A có `virtual ICollection<B>`, B có FK |
+| Aggregation (1-N, Con tham chiếu Cha) | `A ──[1]──[*]──<> B` | B có `virtual A`, A không có collection |
+| 1-1 | `A ──[1]──[1]── B` | Bên giữ FK có `virtual A`, bên kia có `virtual B` |
+| Junction table (nhiều-nhiều) | N-N qua bảng trung gian | Chỉ FK, không có navigation object |
+
+**Navigation phải có `virtual`** để EF Core Lazy Loading hoạt động.
 
 ---
 
-## 9. Migration
+## 3. Entities không kế thừa BaseEntity
 
-```bash
-# Tạo migration mới
-dotnet ef migrations add InitialCreate
-
-# Áp dụng lên DB
-dotnet ef database update
-
-# Xem SQL trước khi chạy
-dotnet ef migrations script
-```
+| Entity | Lý do |
+|---|---|
+| `Follow` | Composite PK (`FollowerId + FollowingId`) |
+| `TeamMember` | Composite PK (`TeamId + UserProfileId`) |
+| `PlayerAchievement` | Composite PK (`UserProfileId + AchievementId`) |
+| `LeaderboardEntry` | Không có `CreatedAt`, chỉ có `UpdatedAt` |
+| `PlayerStatistic` | Không có `CreatedAt`, aggregate từ Match results |
 
 ---
 
-## 10. Lưu ý Enum với PostgreSQL (Npgsql)
+## 4. Namespace — Tránh conflict CS0118
 
-Mặc định EF Core + Npgsql lưu Enum dưới dạng **string** khi dùng `.HasConversion<string>()`.
+Namespace phải dùng **số nhiều** để tránh trùng tên class:
 
-Nếu muốn dùng **PostgreSQL native enum type** (như khai báo trong DBML):
-```csharp
-// Trong AppDbContext.OnModelCreating — đăng ký trước ApplyConfigurations
-modelBuilder.HasPostgresEnum<UserRole>();
-modelBuilder.HasPostgresEnum<UserStatus>();
-// ...
-```
+| ❌ Sẽ gây CS0118 | ✅ Dùng thay thế |
+|---|---|
+| `Spielhub.Entities.Game` | `Spielhub.Entities.Games` |
+| `Spielhub.Entities.Tournament` | `Spielhub.Entities.Tournaments` |
+| `Spielhub.Entities.Match` | `Spielhub.Entities.Matches` |
+| `Spielhub.Entities.Ranking` | `Spielhub.Entities.Rankings` |
 
-> Tuy nhiên, **khuyến nghị giai đoạn đầu**: dùng `.HasConversion<string>()` đơn giản hơn,
-> không cần migration thêm cho PostgreSQL enum type, dễ debug và đọc dữ liệu trong DB.
+`Identity`, `Community` không bị conflict — giữ nguyên.
+
+---
+
+## 5. Enum conventions
+
+- Lưu dạng **string** trong DB: `.HasConversion<string>()` — dễ đọc, không cần config native Postgres enum
+- Enum file đặt trong `Enums/`, mỗi file 1 enum
+
+---
+
+## 6. MatchParticipant — thiết kế polymorphic
+
+Phân biệt 2 loại tham chiếu:
+- `Type = Player` → `UserProfileId` có giá trị, `TeamId = null` + có `MatchGroupIndex` + có `Role`
+- `Type = TournamentTeam` → `TeamId` có giá trị, `UserProfileId = null`, `Role = null`, `MatchGroupIndex = null`
+
+`MatchGroupIndex` dùng cho match kiểu team-in-game (VD Valorant: `1 = Attacker`, `2 = Defender`), không áp dụng cho tournament.
+
+Check constraint bảo đảm tính toàn vẹn → cấu hình trong `MatchParticipantConfig.cs`.
+
+---
+
+## 7. GameReview — UserProfile vs User
+
+`GameReview` dùng `UserProfileId` (không phải `UserId`) vì review là nội dung public-facing, cần gắn với profile hiển thị của người dùng.
+
+`Game.CreatedBy` và `Tournament.CreatedBy` vẫn dùng `UserId` vì đây là quyền Publisher — auth-level.

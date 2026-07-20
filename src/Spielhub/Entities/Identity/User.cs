@@ -11,13 +11,13 @@ namespace Spielhub.Entities.Identity {
 		public UserRole Role { get; private set; }
 		public UserStatus Status { get; private set; }
 		public DateTimeOffset? DeletedAt { get; private set; }
-		public virtual ICollection<Tokens> Tokens { get; private set; }
+		public virtual ICollection<Token> Tokens { get; private set; }
 		public virtual UserProfile? Profile { get; private set; }
 
 		// EF Core Constructor
 		protected User()
 		{
-			Tokens = new HashSet<Tokens>();
+			Tokens = new HashSet<Token>();
 		}
 		// Business Constructor
 		public User(string email, string username, string passwordHash, string displayName, UserRole role = UserRole.Player) : base()
@@ -32,7 +32,7 @@ namespace Spielhub.Entities.Identity {
 			DisplayName = displayName;
 			Role = role;
 			Status = UserStatus.Active;
-			Tokens = new HashSet<Tokens>();
+			Tokens = new HashSet<Token>();
 		}
 
 		public void UpdateDisplayName(string newDisplayName)

@@ -4,7 +4,7 @@ using Spielhub.Common;
 
 namespace Spielhub.Entities.Identity
 {
-    public class Tokens : BaseEntity
+    public class Token : BaseEntity
     {
         public long UserId { get; private set; }
         public string RefreshToken { get; private set; }
@@ -13,9 +13,9 @@ namespace Spielhub.Entities.Identity
         public string? DeviceInfo { get; private set; }
 
 
-        protected Tokens() { }
+        protected Token() { }
 
-        public Tokens(long userId, string refreshToken, DateTimeOffset refreshExpireAt, string? deviceInfo = null) : base()
+        public Token(long userId, string refreshToken, DateTimeOffset refreshExpireAt, string? deviceInfo = null) : base()
         {
             if (string.IsNullOrWhiteSpace(refreshToken)) throw new ArgumentException("RefreshToken is required");
             UserId = userId;
