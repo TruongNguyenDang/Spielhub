@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Mvc;
 using Spielhub.DTOs.Games;
+using Spielhub.Services.Interfaces.Files;
 using Spielhub.Services.Interfaces.Games;
 
 namespace Spielhub.Controllers.Game
@@ -10,7 +11,12 @@ namespace Spielhub.Controllers.Game
     public class GamesController : ControllerBase
     {
         private readonly IGameService _gameService;
-        public GamesController(IGameService gameService) => _gameService = gameService;
+        private readonly IFileService _fileService;
+        public GamesController(IGameService gameService, IFileService fileService)
+        {
+            _gameService = gameService;
+            _fileService = fileService;
+        }
 
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
@@ -42,6 +48,15 @@ namespace Spielhub.Controllers.Game
         {
             var ok =  await _gameService.DeleteGameAsync(id);
             return ok ? NoContent() : NotFound();
+        }
+
+        [HttpGet("export")]
+        public async Task<IActionResult> ExportGames()
+        {
+            var pagedResult = await _gameService.GetGamesAsync(1, 1000);
+            var (fileData, contentType, fileName) = await _fileService.ExportGamesExcelAsync(pagedResult.Items);
+
+            return File(fileData, contentType, fileName);
         }
     }
 }

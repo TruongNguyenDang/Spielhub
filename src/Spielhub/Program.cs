@@ -30,13 +30,13 @@ builder.Services.AddControllers();
 
 
 // CÁCH 3: Tự động quét (Auto-scanning giống hệt Spring Boot @Service)
-// Yêu cầu phải chạy lệnh: dotnet add package Scrutor
+// Yêu cầu phải chạy lệnh: dotnet add package Scrutor  để vài gói NuGet
 // /*
 builder.Services.Scan(scan => scan
     // Quét toàn bộ Assembly chứa file Program.cs
     .FromAssemblyOf<Program>()
         // Tìm tất cả các class nằm trong thư mục Implementations
-        .AddClasses(classes => classes.InNamespaces("Spielhub.Services.Implementations.Games"))
+        .AddClasses(classes => classes.InNamespaces("Spielhub.Services.Implementations"))
         // Tự động map Class với Interface tương ứng (VD: GameService -> IGameService)
         .AsImplementedInterfaces()
         // Đăng ký dưới dạng Scoped (Tương đương @Scope("request") hoặc @Service của Spring)
