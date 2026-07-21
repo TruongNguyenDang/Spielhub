@@ -1,4 +1,6 @@
+using Spielhub.Services.Implementations.Files;
 using Spielhub.Services.Implementations.Games;
+using Spielhub.Services.Interfaces.Files;
 using Spielhub.Services.Interfaces.Games;
 
 namespace Spielhub.Extensions
@@ -21,7 +23,7 @@ namespace Spielhub.Extensions
             // services.AddScoped<ITokenService, TokenService>();
 
             // Nhóm Files
-            // services.AddScoped<IFileService, FileService>();
+            services.AddScoped<IFileService, LocalFileService>();
 
             return services;
         }
