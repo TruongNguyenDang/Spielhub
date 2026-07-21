@@ -1,95 +1,124 @@
 # Sprint Backlog
 
-## Sprint 0 - Foundation
+---
 
-- [x] Khởi tạo Solution
-- [x] Khởi tạo Web API
+## Sprint 0 — Foundation ✅
+
+- [x] Khởi tạo Solution + Web API
 - [x] Thiết lập Git
 - [x] Thiết lập Layered Architecture
 - [x] Xây dựng tài liệu
-- [x] Thiết kế Domain Model
-- [x] Thiết kế ERD
-- [x] Thiết kế Database
+- [x] Thiết kế Domain Model + ERD + Database (DBML)
 
 ---
 
-## Sprint 1 - ASP.NET Core Foundation
+## Sprint 1 — ASP.NET Core Foundation (Đang thực hiện)
 
-- [ ] Models (Entities + BaseEntity)
-- [ ] DTO
-- [ ] Controller
-- [ ] Routing
-- [ ] CRUD Hardcode
-- [ ] Dependency Injection
-- [ ] Middleware
-- [ ] **Swagger setup** (OpenAPI, JWT security definition)
-- [ ] **Global Exception Middleware** (cài sớm tránh debug khó)
-- [ ] Response (ApiResponse wrapper)
+> Mục tiêu: Dựng khung API chạy được, có DB kết nối thực tế với nhóm entities nhỏ.  
+> API demo vẫn trả hardcode trước, phần CRUD thật sẽ nâng cấp ở Sprint 2.
+
+### 1A. Entities & DB Init (chạy song song với Sprint 2 giai đoạn đầu)
+
+- [ ] Viết Entities + Enums (theo entity_guide)
+- [ ] Cài EF Core + Npgsql + NamingConventions
+- [ ] AppDbContext + kết nối PostgreSQL
+- [ ] Fluent API Configuration cho **nhóm User–Profile–Game** (xem mục bên dưới)
+- [ ] Migration lần đầu + verify DB trong DBeaver
+
+> **Nhóm entities đủ để migrate lần đầu:**
+> - `User`, `Token` (Identity)
+> - `UserProfile` (Community — phụ thuộc User)
+> - `Game` (Games — entity trung tâm nhiều feature)
+>
+> Viết đủ 4 entities này + Config tương ứng → migrate → có schema cơ bản để gọi API.
+
+### 1B. API Foundation (thuần hardcode, chưa gọi DB)
+
+- [ ] BaseEntity + project structure
+- [ ] DTO (request/response) cho User + Game
+- [ ] Controller + Routing
+- [ ] Dependency Injection cơ bản
+- [ ] **Swagger** (OpenAPI, JWT security definition)
+- [ ] **Global Exception Middleware** (cài sớm, tránh debug khó về sau)
+- [ ] ApiResponse wrapper (chuẩn hóa response)
+- [ ] Demo các pattern API (xem mục 1C)
+
+### 1C. Demo API Patterns (hardcode data, không cần DB)
+
+- [ ] `GET /api/games` — list với filter + search (query param)
+- [ ] `GET /api/games?page=1&pageSize=10` — phân trang
+- [ ] `GET /api/games/{id}` — lấy theo ID (route param)
+- [ ] `POST /api/games` — tạo mới
+- [ ] `PUT /api/games/{id}` — cập nhật
+- [ ] `DELETE /api/games/{id}` — xóa
+- [ ] `POST /api/files/upload` — upload file (IFormFile)
+- [ ] `GET /api/files/{filename}` — download file (FileStreamResult)
+- [ ] `GET /api/games/export-excel` — export list ra file Excel từ template, trả về stream (không lưu file trên server)
 
 ---
 
-## Sprint 2 - Entity Framework Core
+## Sprint 2 — EF Core + Repository (Nâng cấp Sprint 1)
 
-- [ ] DbContext
-- [ ] Migration
-- [ ] Repository Pattern
-- [ ] CRUD Database
-- [ ] Fluent API (HasCheckConstraint, DeleteBehavior, indexes)
+> Mục tiêu: Thay hardcode bằng dữ liệu thật từ DB.
+
+- [ ] Repository Pattern (Generic + Specific)
+- [ ] CRUD Database thật (thay hardcode ở Sprint 1)
+- [ ] Viết Config cho toàn bộ entities còn lại
+- [ ] Migration bổ sung (Follow, Presence, Tournament, Match, ...)
+- [ ] Fluent API nâng cao (HasCheckConstraint, SetNull, indexes)
 - [ ] **Seed Data** (dữ liệu mẫu để test API)
-- [ ] **Logging** (ILogger, request logging middleware)
+- [ ] **ILogger** + request logging middleware
 
 ---
 
-## Sprint 3 - Authentication
+## Sprint 3 — Authentication
 
 - [ ] Register
 - [ ] Login
-- [ ] JWT
+- [ ] JWT Access Token
 - [ ] Refresh Token
-- [ ] Authorization
+- [ ] Authorization (Role-based)
 
 ---
 
-## Sprint 4 - Community
+## Sprint 4 — Community Features
 
-- [ ] Profile
-- [ ] Follow
-- [ ] Presence
+- [ ] UserProfile CRUD
+- [ ] Follow / Unfollow
+- [ ] Presence Tracking (Online/Offline/InMatch)
 - [ ] Notification
 
 ---
 
-## Sprint 5 - Match
+## Sprint 5 — Match & Ranking
 
-- [ ] Match
+- [ ] Match tạo + tham gia
 - [ ] Match History
-- [ ] Statistics
+- [ ] Statistics (PlayerStatistic)
 - [ ] Leaderboard
 
 ---
 
-## Sprint 6 - Tournament
+## Sprint 6 — Tournament
 
-- [ ] Team
-- [ ] Tournament
-- [ ] Registration
-- [ ] Bracket
-
----
-
-## Sprint 7 - Advanced
-
-- [ ] Upload File
-- [ ] Export Excel
-- [ ] Exception Handling
-- [ ] Logging
-- [ ] Pagination + Filtering cho List endpoints
+- [ ] Team + TeamMember
+- [ ] Tournament tạo + quản lý
+- [ ] TournamentRegistration
+- [ ] Bracket / Match generation
 
 ---
 
-## Sprint 8 - Optimization
+## Sprint 7 — Advanced
 
-- [ ] SignalR
+- [ ] Pagination + Filtering chuẩn hóa toàn project
+- [ ] Exception Handling đầy đủ
+- [ ] Logging nâng cao
+
+---
+
+## Sprint 8 — Optimization & Real-time
+
+- [ ] SignalR (Presence real-time)
 - [ ] Background Service
-- [ ] Redis
+- [ ] Redis (cache Leaderboard)
 - [ ] Performance Optimization

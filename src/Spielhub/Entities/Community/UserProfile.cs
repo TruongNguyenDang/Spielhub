@@ -28,7 +28,7 @@ namespace Spielhub.Entities.Identity
             Location = location;
             UpdatedAt = DateTimeOffset.UtcNow;
         }
-        public void SOftDelete()
+        public void SoftDelete()
         {
             DeletedAt = DateTimeOffset.UtcNow;
         }

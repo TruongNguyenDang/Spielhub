@@ -1,4 +1,5 @@
 
+using Spielhub.Entities.Identity;
 using Spielhub.Enums;
 
 namespace Spielhub.Entities.Community
@@ -9,6 +10,9 @@ namespace Spielhub.Entities.Community
         public long FollowingId { get; private set; }
         public FollowStatus Status { get; private set; }
         public DateTimeOffset CreatedAt { get; private set; }
+        public virtual UserProfile Follower { get; private set; }
+        public virtual UserProfile Following { get; private set; }
+
 
         protected Follow() { }
         public Follow(long followerId, long followingId)

@@ -1,4 +1,5 @@
 using Spielhub.Common;
+using Spielhub.Entities.Identity;
 using Spielhub.Enums;
 
 namespace Spielhub.Entities.Community
@@ -13,8 +14,9 @@ namespace Spielhub.Entities.Community
         public string? ReferenceType { get; private set; }
         public long? ReferenceId { get; private set; }
         public DateTimeOffset? ReadAt { get; private set; }
+        public virtual User User {get; private set;}
 
-        protected Notification() { }
+        protected Notification() {}
         public Notification(long userId, string type, string title, string message, string? referenceType = null, long? referenceId = null) : base()
         {
             UserId = userId;
