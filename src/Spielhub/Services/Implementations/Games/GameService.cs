@@ -1,67 +1,103 @@
 using Spielhub.DTOs.Common;
 using Spielhub.DTOs.Games;
+using Spielhub.Entities.Games;
+using Spielhub.Repositories.Interfaces;
 using Spielhub.Services.Interfaces.Games;
 
 namespace Spielhub.Services.Implementations.Games
 {
     public class GameService : IGameService
     {
-        public Task<PagedResult<GameResponseDto>> GetGamesAsync(int page, int pageSize)
+        private readonly IGameRepository _gameRepository;
+        // inject IGameRepository
+        public GameService(IGameRepository gameRepository)
         {
-            var items = Store.Skip((page - 1) * pageSize).Take(pageSize);
-            return Task.FromResult(new PagedResult<GameResponseDto>
+            _gameRepository = gameRepository;
+        }
+
+        public async Task<PagedResult<GameResponseDto>> GetGamesAsync(int page, int pageSize)
+        {
+            // dang dung eager loading
+            var games = await _gameRepository.GetGamesWithPublisherAsync();
+            // Tam thoi phan tran tren RAM
+            var pagedGames = games.Skip((page -1) + pageSize).Take(pageSize).ToList();
+            var dtos = pagedGames.Select(g => new GameResponseDto()
             {
-                Items = items,
-                TotalCount = Store.Count,
+                Id = g.Id, Name = g.Name, Slug = g.Slug,
+                Description = g.Description, IsActive = g.IsActive
+            }).ToList();
+
+            return new PagedResult<GameResponseDto>()
+            {
+                Items = dtos,
+                TotalCount = games.Count(),
                 Page = page,
                 PageSize = pageSize
-            });
-        }
-
-        public Task<GameResponseDto?> GetGameByIdAsync(long id)
-        => Task.FromResult(Store.FirstOrDefault(g => g.Id == id));
-
-        public Task<GameResponseDto?> CreateGameAsync(GameCreateUpdateDto dto)
-        {
-            var game = new GameResponseDto()
-            {
-                Id = ++_nextId,
-                Name = dto.Name,
-                Slug = dto.Slug,
-                Description = dto.Description,
-                IsActive = true
             };
-            Store.Add(game);
-            return Task.FromResult<GameResponseDto?>(game);
         }
 
-        public Task<GameResponseDto?> UpdateGameAsync(long id, GameCreateUpdateDto dto)
+        public async Task<GameResponseDto?> GetGameByIdAsync(long id)
         {
-            var game = Store.FirstOrDefault(g => g.Id == id);
-            if(game is null)
+            // do ham GetByIdAsync ko include nen phai lazy load them Publisher
+            var game = await _gameRepository.GetByIdAsync(id);
+            if(game == null) return null;
+
+            return new GameResponseDto
             {
-                return Task.FromResult(game);
-            }
-            game.Name = dto.Name;
-            game.Description = dto.Description;
-            game.Slug = dto.Slug;
-            return Task.FromResult<GameResponseDto?>(game);
+                Id = game.Id,
+                Name = game.Name,
+                Slug = game.Slug,
+                Description = game.Description,
+                IsActive = game.IsActive,
+                PublisherName = game.Publisher?.DisplayName ?? "Unknown Publisher"
+            };
         }
 
-        public Task<bool> DeleteGameAsync(long id)
+        public async Task<GameResponseDto?> CreateGameAsync(GameCreateUpdateDto dto)
         {
-            var game = Store.FirstOrDefault(g => g.Id == id);
-            if(game is null) return Task.FromResult(false);
-            Store.Remove(game);
-            return Task.FromResult(true);
+            long mockUserId = 1;
+            var game = new Game(dto.Name, dto.Slug, dto.Description, mockUserId, dto.SecretApiKey);
+
+            await _gameRepository.AddAsync(game);
+            await _gameRepository.SaveChangeAsync();
+
+            return new GameResponseDto
+            {
+                Id = game.Id,
+                Name = game.Name,
+                Slug = game.Slug,
+                Description = game.Description,
+                IsActive = game.IsActive
+            };
         }
 
-        private static readonly List<GameResponseDto> Store = new()
+        public async Task<GameResponseDto?> UpdateGameAsync(long id, GameCreateUpdateDto dto)
         {
-            new() {Id = 1, Name = "Valorant", Slug = "valorant", Description = "Tactical shooter", IsActive = true },
-            new() { Id = 2, Name = "League of Legends", Slug = "lol", Description = "MOBA", IsActive = true }
-        };
-        private static long _nextId = 2;
+            var game = await _gameRepository.GetByIdAsync(id);
+            if(game is null) return null;
+            game.UpDateInfor(dto.Name, dto.Description);
+
+            _gameRepository.Update(game);
+            await _gameRepository.SaveChangeAsync();
+
+            return new GameResponseDto
+            {
+                Id = game.Id,
+                Name = game.Name,
+                Slug = game.Slug,
+                Description = game.Description,
+                IsActive = game.IsActive
+            };
+        }
+
+        public async Task<bool> DeleteGameAsync(long id)
+        {
+            var game = await _gameRepository.GetByIdAsync(id);
+            if(game is null) return false;
+            
+            _gameRepository.Delete(game);
+            return await _gameRepository.SaveChangeAsync();
+        }
     }
 }
 
