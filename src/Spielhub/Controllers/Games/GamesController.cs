@@ -33,7 +33,7 @@ namespace Spielhub.Controllers.Game
         public async Task<IActionResult> Create([FromBody] GameCreateUpdateDto dto)
         {
             var created = await _gameService.CreateGameAsync(dto);
-            return CreatedAtAction(nameof(GetById), new {id = created.Id}, created);
+            return CreatedAtAction(nameof(GetById), new {id = created!.Id}, created);
         }
 
         [HttpPut("{id:long}")]

@@ -12,7 +12,7 @@ namespace Spielhub.Data.Configurations.Community
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Status).HasConversion<string>().IsRequired();
-            // FK to Users (1-1 with Presence)
+            // Unique index for User 1-1 Presence)
             builder.HasIndex(x => x.UserId).IsUnique().HasDatabaseName("uq_presences_user_id");
             // Fk to games (nullable)
             builder.HasOne(x => x.CurrentGame).WithMany()
