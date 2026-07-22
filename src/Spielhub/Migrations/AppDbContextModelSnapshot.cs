@@ -50,6 +50,53 @@ namespace Spielhub.Migrations
                     b.ToTable("follows", (string)null);
                 });
 
+            modelBuilder.Entity("Spielhub.Entities.Community.Presence", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CurrentGameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("current_game_id");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_presences");
+
+                    b.HasIndex("CurrentGameId")
+                        .HasDatabaseName("ix_presences_current_game_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_presences_user_id");
+
+                    b.ToTable("presences", (string)null);
+                });
+
             modelBuilder.Entity("Spielhub.Entities.Games.Game", b =>
                 {
                     b.Property<long>("Id")
@@ -605,6 +652,17 @@ namespace Spielhub.Migrations
                     b.Navigation("Follower");
 
                     b.Navigation("Following");
+                });
+
+            modelBuilder.Entity("Spielhub.Entities.Community.Presence", b =>
+                {
+                    b.HasOne("Spielhub.Entities.Games.Game", "CurrentGame")
+                        .WithMany()
+                        .HasForeignKey("CurrentGameId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_presences_current_game");
+
+                    b.Navigation("CurrentGame");
                 });
 
             modelBuilder.Entity("Spielhub.Entities.Games.Game", b =>

@@ -19,11 +19,11 @@
 
 ### 1A. Entities & DB Init (chạy song song với Sprint 2 giai đoạn đầu)
 
-- [ ] Viết Entities + Enums (theo entity_guide)
-- [ ] Cài EF Core + Npgsql + NamingConventions
-- [ ] AppDbContext + kết nối PostgreSQL
-- [ ] Fluent API Configuration cho **nhóm User–Profile–Game** (xem mục bên dưới)
-- [ ] Migration lần đầu + verify DB trong DBeaver
+- [x] Viết Entities + Enums (theo entity_guide)
+- [x] Cài EF Core + Npgsql + NamingConventions
+- [x] AppDbContext + kết nối PostgreSQL
+- [x] Fluent API Configuration cho **nhóm User–Profile–Game** (xem mục bên dưới)
+- [x] Migration lần đầu + verify DB trong DBeaver
 
 > **Nhóm entities đủ để migrate lần đầu:**
 > - `User`, `Token` (Identity)
@@ -34,26 +34,26 @@
 
 ### 1B. API Foundation (thuần hardcode, chưa gọi DB)
 
-- [ ] BaseEntity + project structure
-- [ ] DTO (request/response) cho User + Game
-- [ ] Controller + Routing
-- [ ] Dependency Injection cơ bản
-- [ ] **Swagger** (OpenAPI, JWT security definition)
+- [x] BaseEntity + project structure
+- [x] DTO (request/response) cho User + Game
+- [x] Controller + Routing
+- [x] Dependency Injection cơ bản
+- [x] **Swagger** (OpenAPI, Scalar, JWT security definition)
 - [ ] **Global Exception Middleware** (cài sớm, tránh debug khó về sau)
 - [ ] ApiResponse wrapper (chuẩn hóa response)
 - [ ] Demo các pattern API (xem mục 1C)
 
 ### 1C. Demo API Patterns (hardcode data, không cần DB)
 
-- [ ] `GET /api/games` — list với filter + search (query param)
-- [ ] `GET /api/games?page=1&pageSize=10` — phân trang
-- [ ] `GET /api/games/{id}` — lấy theo ID (route param)
-- [ ] `POST /api/games` — tạo mới
-- [ ] `PUT /api/games/{id}` — cập nhật
-- [ ] `DELETE /api/games/{id}` — xóa
-- [ ] `POST /api/files/upload` — upload file (IFormFile)
-- [ ] `GET /api/files/{filename}` — download file (FileStreamResult)
-- [ ] `GET /api/games/export-excel` — export list ra file Excel từ template, trả về stream (không lưu file trên server)
+- [x] `GET /api/games` — list với filter + search (query param)
+- [x] `GET /api/games?page=1&pageSize=10` — phân trang
+- [x] `GET /api/games/{id}` — lấy theo ID (route param)
+- [x] `POST /api/games` — tạo mới
+- [x] `PUT /api/games/{id}` — cập nhật
+- [x] `DELETE /api/games/{id}` — xóa
+- [x] `POST /api/files/upload` — upload file (IFormFile)
+- [x] `GET /api/files/{filename}` — download file (FileStreamResult)
+- [x] `GET /api/games/export` — export list ra file Excel từ template, trả về stream (không lưu file trên server)
 
 ---
 
