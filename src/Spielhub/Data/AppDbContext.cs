@@ -19,8 +19,8 @@ namespace Spielhub.Data
         // Community
         public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
         // public DbSet<Follow> Follows => Set<Follow>();
-        // public DbSet<Presence> Presences => Set<Presence>();
-        // public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<Presence> Presences => Set<Presence>();
+        public DbSet<Notification> Notifications => Set<Notification>();
 
         // Game
         public DbSet<Game> Games => Set<Game>();
