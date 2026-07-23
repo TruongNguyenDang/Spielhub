@@ -10,6 +10,6 @@ namespace Spielhub.Services.Interfaces.Games
         Task<GameResponseDto?> CreateGameAsync(GameCreateUpdateDto dto);
         Task<GameResponseDto?> UpdateGameAsync(long id, GameCreateUpdateDto dto);
         Task<bool> DeleteGameAsync(long id);
-        Task<(byte[] FileData, string Contentype, string FileName)> ExportGamesExcelAsync(IEnumerable<GameResponseDto> games);
+
     }
 }
