@@ -14,17 +14,25 @@ namespace Spielhub.Controllers
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadFile([FromForm] IFormFile file)
+        public async Task<IActionResult> UploadFile([FromForm] IFormFile file, [FromForm] string prefix)
         {
             try
             {
-                var savedFileName = await _fileService.UploadFileAsync(file);
+                var savedFileName = await _fileService.UploadFileAsync(file, prefix);
                 return Ok(new {FileName = savedFileName});
             }catch(ArgumentException ex)
             {
                 return BadRequest(ex.Message);
             }
         }
+        [HttpGet("presign-url")]
+        public async Task<IActionResult> GetPresignUrl([FromQuery] string fileName, [FromForm] string prefix)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return BadRequest("FileName is required");
+            var url = await _fileService.GeneratePresignedUploadUrlAsync(fileName, prefix);
+            return Ok(new {UploadUrl = url});
+        }
+
         [HttpGet("download/{filename}")]
         public async Task<IActionResult> DownloadFile([FromRoute] string filename)
         {
