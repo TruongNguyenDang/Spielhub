@@ -41,7 +41,7 @@
 - [x] **Swagger** (OpenAPI, Scalar, JWT security definition)
 - [ ] **Global Exception Middleware** (cài sớm, tránh debug khó về sau)
 - [ ] ApiResponse wrapper (chuẩn hóa response)
-- [ ] Demo các pattern API (xem mục 1C)
+- [x] Demo các pattern API (xem mục 1C)
 
 ### 1C. Demo API Patterns (hardcode data, không cần DB)
 
@@ -61,11 +61,11 @@
 
 > Mục tiêu: Thay hardcode bằng dữ liệu thật từ DB.
 
-- [ ] Repository Pattern (Generic + Specific)
-- [ ] CRUD Database thật (thay hardcode ở Sprint 1)
+- [x] Repository Pattern (Generic + Specific)
+- [x] CRUD Database thật (thay hardcode ở Sprint 1)
 - [ ] Viết Config cho toàn bộ entities còn lại
-- [ ] Migration bổ sung (Follow, Presence, Tournament, Match, ...)
-- [ ] Fluent API nâng cao (HasCheckConstraint, SetNull, indexes)
+- [x] Migration bổ sung (Follow, Presence, Tournament, Match, ...)
+- [x] Fluent API nâng cao (HasCheckConstraint, SetNull, indexes)
 - [ ] **Seed Data** (dữ liệu mẫu để test API)
 - [ ] **ILogger** + request logging middleware
 
