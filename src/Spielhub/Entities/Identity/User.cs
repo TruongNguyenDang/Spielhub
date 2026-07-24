@@ -4,7 +4,9 @@ using Spielhub.Enums;
 
 namespace Spielhub.Entities.Identity {
 	public class User : BaseEntity {
-		public string Username { get; private set; }
+        private object value;
+
+        public string Username { get; private set; }
 		public string Email { get; private set; }
 		public string PasswordHash { get; private set; }
 		public string DisplayName { get; private set; }
@@ -35,7 +37,13 @@ namespace Spielhub.Entities.Identity {
 			Tokens = new HashSet<Token>();
 		}
 
-		public void UpdateDisplayName(string newDisplayName)
+        public User(string email, object value)
+        {
+            Email = email;
+            this.value = value;
+        }
+
+        public void UpdateDisplayName(string newDisplayName)
 		{
 			if (string.IsNullOrWhiteSpace(newDisplayName)) throw new ArgumentException("Display is required.");
 			DisplayName = newDisplayName;

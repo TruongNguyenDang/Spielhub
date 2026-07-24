@@ -14,9 +14,9 @@ namespace Spielhub.Repositories.Implementations
             return await DbSet.AnyAsync(u => u.Username == userName || u.Email == email);
         }
 
-        public Task<User?> GetUserByUsernameOrEmailAsync(string identifier)
+        public async Task<User?> GetUserByUsernameOrEmailAsync(string identifier)
         {
-            throw new NotImplementedException();
+            return await DbSet.FirstOrDefaultAsync(u => u.Username == identifier || u.Email == identifier);
         }
     }
 }

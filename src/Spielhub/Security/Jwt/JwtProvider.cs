@@ -1,6 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Spielhub.Entities.Identity;
 using Spielhub.Options;
@@ -10,6 +12,10 @@ namespace Spielhub.Security.Jwt
     public class JwtProvider : IJwtProvider
     {
         private readonly JwtOptions _options;
+        public JwtProvider(IOptions<JwtOptions> options)
+        {
+            _options = options.Value;
+        }
 
         public string GenerateAccessToken(User user)
         {
@@ -36,7 +42,10 @@ namespace Spielhub.Security.Jwt
 
         public string GenerateRefreshToken()
         {
-            throw new NotImplementedException();
+            var randomNumber = new byte[64];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomNumber);
+            return Convert.ToBase64String(randomNumber);
         }
     }
 }
