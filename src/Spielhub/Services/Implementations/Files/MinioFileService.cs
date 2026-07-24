@@ -3,6 +3,7 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
 using Microsoft.Extensions.Options;
+using Spielhub.DTOs.Games;
 using Spielhub.Options;
 using Spielhub.Services.Interfaces.Files;
 
@@ -94,6 +95,11 @@ namespace Spielhub.Services.Implementations.Files
             {
                 throw new FileNotFoundException("File not found on Minio server");
             }
+        }
+
+        public Task<(byte[] FileData, string Contentype, string FileName)> ExportGamesExcelAsync(IEnumerable<GameResponseDto> games)
+        {
+            throw new NotImplementedException();
         }
     }
 }

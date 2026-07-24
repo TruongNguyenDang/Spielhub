@@ -52,6 +52,11 @@ namespace Spielhub.Services.Implementations.Files
         {
             throw new NotImplementedException();
         }
+
+        public Task<(byte[] FileData, string Contentype, string FileName)> ExportGamesExcelAsync(IEnumerable<GameResponseDto> games)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
 
