@@ -1,6 +1,6 @@
 namespace Spielhub.DTOs.Identity
 {
-    public class RefreshTokenRequest
+    public class RefreshTokenRequestDto
     {
         public string RefreshToken {get; set;} = string.Empty;
     }
